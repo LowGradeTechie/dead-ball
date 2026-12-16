@@ -27,6 +27,7 @@ export default defineConfig({
           return html
             .replace('<!--head-->', part('head'))
             .replace('<!--header-->', part('header'))
+            .replace('<!--opening-->', () => part('opening'))
             .replace('<!--footer-->', part('footer'))
             .replace('<!--credits-->', home ? part('credits') : '')
             .replace(

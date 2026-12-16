@@ -55,3 +55,12 @@ function availability() {
 }
 if (import.meta.env.DEV || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
   window.addEventListener('pageshow', availability)
+
+const meter = document.querySelector('.meter')
+const left = document.querySelector('.slots em')
+function capacity() {
+  const n = Number(left.textContent)
+  meter.style.setProperty('--left', (Math.min(12, Math.max(0, n)) / 12) * 100 + '%')
+}
+new MutationObserver(capacity).observe(left, { childList: true })
+capacity()

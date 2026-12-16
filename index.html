@@ -19,24 +19,8 @@
 <!--header-->
 <main id="main">
   <div id="orb" aria-hidden="true"></div>
-  <section class="hero" aria-labelledby="title">
-    <div class="field" aria-hidden="true">
-      <img id="stadium" alt="" src="/stadium.webp" fetchpriority="high">
-      <canvas id="net"></canvas><canvas id="wind"></canvas>
-      <div class="shadow"></div>
-    </div>
-    <h1 id="title" class="sr-only"><span>Dead</span><span>Ball</span></h1>
-    <div class="hero-copy">
-      <p class="kicker">Football tournament · Hyderabad</p>
-      <div class="slogan">One kick. <em>All glory.</em></div>
-      <div class="hero-cta">
-        <a class="btn reg-cta" href="#register">Register your team<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
-        <a class="btn outline" href="/team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Find my registration</a>
-      </div>
-    </div>
-    <a class="btn icon down" href="#details" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M12 1v21m-9-9 9 9 9-9"/></svg></a>
-  </section>
-  <section class="facts" id="details" aria-label="Details">
+  <!--opening-->
+  <section class="facts wrap" id="details" aria-label="Details">
     <dl class="table">
       <div><dt>Format</dt><dd>9 v 9</dd><dd>Teams register, captains sign up.</dd></div>
       <div class="highlight"><dt>Prize pool</dt><dd>₹15,000</dd><dd>Split announced with fixtures.</dd></div>
@@ -45,16 +29,32 @@
       <div><dt>Venue</dt><dd>Madhapur</dd><dd>Hyderabad, Meridian School Rd side. Exact turf confirmed to captains.</dd></div>
       <div><dt>Slots</dt><dd><b data-slots-left>9</b> <small>of 12 left</small></dd><dd>First come, first served.</dd></div>
     </dl>
-    <div class="dock" id="details-ball"></div>
+    <div class="diagram" aria-hidden="true">
+      <svg class="pitch-lines" viewBox="0 0 500 500">
+        <circle cx="250" cy="250" r="239"/><path d="M250 0v500M0 250h500"/>
+        <circle cx="250" cy="250" r="210" stroke-dasharray="1 7" stroke-width="10"/>
+        <path d="M12 31V12h19m438 0h19v19M12 469v19h19m438 0h19v-19" class="corners"/>
+      </svg>
+      <div class="dock" id="details-ball"></div>
+    </div>
   </section>
-  <section id="how" class="wrap">
-    <div class="flow-title"><h2 class="sr-only">How to get in</h2><span>Takes about five minutes</span></div>
-    <div class="flow">
-      <div class="dock" id="how-ball"></div>
+  <section id="how">
+    <h2 class="sr-only">How to get in</h2>
+    <div class="flow wrap">
+      <div class="tactics">
+        <svg class="board" viewBox="0 0 500 500" aria-hidden="true">
+          <path d="M38 65Q72 76 96 119M43 122q20-35 44-60M380 390q42 25 61 64M377 452q25-46 60-62"/>
+          <path stroke-dasharray="8 13" d="M109 72Q298 -20 405 95M67 159Q-31 320 101 414Q176 466 312 425"/>
+          <path d="M369 91L414 100L407 55M285 417l38 4-20 31"/>
+          <path d="M390 280C300 283 397 170 440 208C490 246 348 324 364 251"/>
+        </svg>
+        <div class="dock" id="how-ball"></div>
+        <div class="flow-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="9"/><path d="M9 1h6m-3 3V1m0 6v6l4 2"/></svg><span>Takes about five minutes</span></div>
+      </div>
       <ol>
-        <li><b>01</b><h3>Register the team</h3><p>Team name, captain and vice-captain with their phone numbers, and the squad. You get a registration ID right away.</p></li>
-        <li><b>02</b><h3>Pay ₹4,000 by UPI</h3><p>GPay, PhonePe, Paytm or any UPI app. Scan the QR on your registration page.</p></li>
-        <li><b>03</b><h3>Send the proof</h3><p>Enter the 12-digit UTR and upload the screenshot. The organisers check it and confirm your slot.</p></li>
+        <li><i aria-hidden="true"></i><b>01</b><h3>Register the team</h3><p>Team name, captain and vice-captain with their phone numbers, and the squad. You get a registration ID right away.</p></li>
+        <li><i aria-hidden="true"></i><b>02</b><h3>Pay ₹4,000 by UPI</h3><p>GPay, PhonePe, Paytm or any UPI app. Scan the QR on your registration page.</p></li>
+        <li><i aria-hidden="true"></i><b>03</b><h3>Send the proof</h3><p>Enter the 12-digit UTR and upload the screenshot. The organisers check it and confirm your slot.</p></li>
       </ol>
     </div>
   </section>
@@ -63,7 +63,7 @@
       <div class="intro">
         <h2 class="sr-only">Register your team</h2>
         <div class="dock" id="register-ball"></div>
-        <div class="slots"><em data-slots-left>9</em> slots left</div>
+        <div class="slots"><span><em data-slots-left>9</em> slots left</span><span class="meter" aria-hidden="true"></span></div>
         <p>Only the captain fills this in. Keep the registration ID you get next: you need it with your phone number to pay and to check your status.</p>
         <p class="contact">Questions? Call <!--contact--></p>
       </div>

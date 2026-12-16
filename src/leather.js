@@ -187,7 +187,7 @@ function fallback(container) {
       image.src = '/still-' + next + '.webp'
       current = next
     }
-    image.style.transform = 'rotate(' + (rz + 0.54 * Math.sin(ry) + rx) + 'rad)'
+    image.style.transform = 'rotate(' + (-rz + 0.54 * Math.sin(ry) + rx) + 'rad)'
   }
 }
 

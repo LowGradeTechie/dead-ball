@@ -1,22 +1,13 @@
-const byId = (id) => document.getElementById(id)
-
 export function pitch() {
-  const goal = byId('net'),
-    wind = byId('wind')
-  const shadow = document.querySelector('.shadow')
-  const ctx = goal.getContext('2d'),
-    air = wind.getContext('2d')
+  const wind = document.getElementById('wind')
+  const air = wind.getContext('2d')
   let w,
     h,
     blades,
     quality = 1
-  function resize(width, height, diameter) {
+  function resize(width, height) {
     w = width
     h = height
-    const ratio = Math.min(1.5, devicePixelRatio)
-    goal.width = w * ratio
-    goal.height = h * ratio
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     wind.width = w
     wind.height = h
     blades = Array.from({ length: Math.min(2400, w * 1.5) }, () => {
@@ -28,65 +19,6 @@ export function pitch() {
         Math.random(),
       ]
     })
-    shadow.style.width = diameter * 1.1 + 'px'
-    const depth = 9.15
-    const f = Math.min(h * 0.99, w * 1.06)
-    const axis = 0.604 * h
-    const point = (x, y, z = 0) => [
-      w * 0.5 + (f * x) / (depth + z),
-      axis + (f * (0.27 - y)) / (depth + z),
-    ]
-    const top = (x, z = 0) => point(x, 2.44 - 0.07 * z, z)
-    const bottom = (x, z = 0) => point(x, 0, z)
-    const half = 3.66
-    const a = top(-half),
-      b = top(half),
-      c = bottom(-half),
-      d = bottom(half)
-    const line = (a, b) => {
-      ctx.moveTo(...a)
-      ctx.lineTo(...b)
-    }
-    ctx.beginPath()
-    for (let i = 0; i <= 60; i++) {
-      const x = (i / 30 - 1) * half
-      const back = top(x, 1.55)
-      line(top(x), back)
-      line(back, bottom(x, 2.1))
-    }
-    for (let i = 0; i <= 20; i++) {
-      const y = i / 20,
-        z = 2.1 - y * 0.55
-      line(point(-half, y * 2.33, z), point(half, y * 2.33, z))
-      for (const edge of [-half, half]) line(point(edge, y * 2.44), point(edge, y * 2.33, z))
-    }
-    for (let i = 1; i < 13; i++) {
-      const z = i / 13
-      line(top(-half, z * 1.55), top(half, z * 1.55))
-      for (const edge of [-half, half]) line(top(edge, z * 1.55), bottom(edge, z * 2.1))
-    }
-    ctx.strokeStyle = 'rgba(222,233,242,.42)'
-    ctx.lineWidth = Math.max(0.54, (f * 0.005) / depth)
-    ctx.stroke()
-    const bar = (u, v, vertical) => {
-      const thickness = Math.max(2, (0.097 * f) / depth)
-      const [x, y] = u
-      const dx = vertical ? thickness : 0,
-        dy = vertical ? 0 : thickness
-      const gradient = ctx.createLinearGradient(x - dx / 2, y - dy / 2, x + dx / 2, y + dy / 2)
-      gradient.addColorStop(0, '#80909b')
-      gradient.addColorStop(0.25, '#fafcff')
-      gradient.addColorStop(0.64, '#c9cfd0')
-      gradient.addColorStop(1, '#68747a')
-      ctx.beginPath()
-      line(u, v)
-      ctx.strokeStyle = gradient
-      ctx.lineWidth = thickness
-      ctx.stroke()
-    }
-    bar(c, a, true)
-    bar(d, b, true)
-    bar([a[0] - (0.048 * f) / depth, a[1]], [b[0] + (0.048 * f) / depth, b[1]], false)
   }
   function atmosphere(s) {
     air.clearRect(0, 0, w, h)

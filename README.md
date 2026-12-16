@@ -19,6 +19,8 @@ Run `npm run build`. Deploy the contents of `dist` with the original same-origin
 
 ## Visual assets and checks
 
-The SVG stored as `public/ball.svg` is the original vector file supplied as ball.png. The shader in `src/leather.js` uses its engraving and draws the curved Anton lettering, relief and lighting. The stadium backdrop is generated artwork shown in monochrome. The net, grass and wind are procedural. Fonts are bundled locally.
+The SVG stored as `public/ball.svg` is the original vector file supplied as ball.png. The shader in `src/leather.js` uses its engraving and draws the curved Anton lettering, relief and lighting. The original stadium backdrop is shown in monochrome. The stadium and red brush stroke are generated artwork. The grain, grass and wind are procedural. Drag the ball horizontally to inspect the surface. Release to return the wordmark to the front. Fonts are bundled locally.
 
-Run `npm test` with Chrome installed for a fresh build and a disposable local preview test. With Vite running on 127.0.0.1 port 5173, `node tests/capture.mjs bake` writes visual checks and WebP fallback renders to `.test-output`. Copy the regenerated WebP files to `public` when changing the ball. Browsers without WebGL use these pre-rendered views with simpler rotation. Reduced motion disables idle movement and uses discrete section changes.
+Run `npm test` with Chrome installed for a fresh build and a disposable local preview test. With Vite running on 127.0.0.1 port 5173, `node tests/capture.mjs bake` writes visual checks and WebP fallback renders to `.test-output`. Copy the regenerated WebP files to `public` when changing the ball. Browsers without WebGL use these pre-rendered views with simpler rotation. Reduced motion disables idle movement and drag rotation and uses discrete section changes.
+
+Run `node tests/layout.mjs` against the development server on port 5173 to check the opening controls and the ball placement in each section at seven viewport sizes. The local preview must have slots available for the registration link to appear.
