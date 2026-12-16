@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head>
+<!--head-->
+<title>My registration · DEADBALL</title><meta name="robots" content="noindex">
+<script type="module" src="/src/team.js"></script>
+</head>
+<body><!--header-->
+<main id="main" class="team page">
+<p id="loading">Loading your registration…</p>
+<section id="lookup" hidden>
+  <h1 id="lookup-title">Find my<br>registration</h1>
+  <p>Enter your registration ID (or team name) and the captain’s phone number.</p>
+  <form id="lookup-form" class="panel" novalidate>
+    <label>Registration ID or team name<input name="ref" maxlength="40" required autocapitalize="characters" placeholder="DB-XXXXX"><span class="err" data-err="ref"></span></label>
+    <label>Captain phone<span class="phone">+91<input name="phone" type="tel" inputmode="numeric" maxlength="20" required placeholder="10-digit mobile"></span><span class="err" data-err="phone"></span></label>
+    <p id="lookup-alert" role="alert"></p>
+    <button type="submit">Find registration</button>
+    <p class="hint">Not registered yet? <a href="/#register">Register your team</a>.</p>
+  </form>
+</section>
+<section id="view" hidden>
+  <h1 class="sr-only">Your registration</h1>
+  <p class="notice" id="new-banner" hidden>Registered. Screenshot this ticket or note the ID: you need it with your phone number to come back.</p>
+  <article class="ticket">
+    <div><strong>DEADBALL · 9v9</strong><b id="t-status"></b>
+    <h2 id="t-id"></h2>
+    <dl><dt>Team</dt><dd id="t-team"></dd><dt>Captain</dt><dd id="t-captain"></dd><dt>Phone</dt><dd id="t-phone"></dd></dl>
+    <strong>20 Mar to 4 Apr 2027 · Madhapur, Hyderabad</strong></div>
+    <div id="t-stub" aria-hidden="true"></div>
+  </article>
+  <div class="actions"><button class="small" id="copy-id">Copy ID</button><button class="small outline" id="switch">Not your team?</button></div>
+  <section id="state-verified" class="panel" hidden><h2>You’re in</h2><p>Payment verified. Your slot is confirmed. Fixtures and the exact turf go to the captain’s phone.</p></section>
+  <section id="state-submitted" class="panel" hidden><h2>Under review</h2><p id="submitted-line"></p><p>The organisers check every UTR against their bank statement by hand. This page updates when they do.</p><button class="outline" id="replace">Submit again</button></section>
+  <div id="pay" hidden>
+    <section class="panel">
+      <h2>Pay entry</h2>
+      <div id="qr"></div>
+      <ol id="how-number" hidden><li>Open GPay, PhonePe, Paytm or any UPI app.</li><li>Choose Pay phone number or UPI number and enter the number below.</li><li id="how-check">Before paying, check that your app shows the name <strong id="how-name"></strong>.</li><li>Pay the amount below and add the note, so the organisers can match it to your team.</li></ol>
+      <dl><dt>Amount</dt><dd id="p-amount"></dd><dt id="p-upi-label"></dt><dd><span id="p-upi"></span> <button class="small outline" id="copy-upi">Copy</button></dd><div id="p-name-row"><dt>Payee</dt><dd id="p-name"></dd></div><dt>Note</dt><dd id="p-note"></dd></dl>
+      <a id="open-upi" class="btn" hidden>Open UPI app</a>
+      <p class="contact">Payment trouble or questions? Call <!--contact--></p>
+    </section>
+    <form class="panel" id="pay-form" novalidate>
+      <h2>Send proof</h2>
+      <p class="notice" id="rejected-alert" hidden>The organisers couldn’t match your last payment. Check the UTR and upload the screenshot again.</p>
+      <label>UPI reference / UTR<input name="utr" inputmode="numeric" maxlength="16" required placeholder="12 digits, e.g. 4021 5678 9012"><span class="err" data-err="utr"></span></label>
+      <ul class="hint"><li>GPay: open the payment, “UPI transaction ID”.</li><li>PhonePe: History, the payment, “UTR”.</li><li>Paytm: the payment, “UPI Ref No.”</li></ul>
+      <strong>Payment screenshot</strong>
+      <label id="drop" class="dropzone"><input type="file" name="proof" accept="image/*" required><span id="drop-label">Tap to choose a screenshot</span><span id="drop-hint" class="hint">JPG, PNG or WebP. It gets compressed before upload.</span></label>
+      <p class="err" data-err="proof"></p><p id="pay-alert" role="alert"></p>
+      <button type="submit">Submit payment proof</button>
+    </form>
+  </div>
+  <section id="squad-card" class="panel">
+    <h2>Squad <b id="sq-count"></b></h2><p id="sq-line"></p>
+    <ol id="sq-view"></ol><button id="sq-edit" type="button"></button>
+    <form id="sq-form" hidden novalidate>
+      <fieldset id="sq-fields" class="squad"><!--squad--></fieldset>
+      <p id="sq-alert" role="alert"></p>
+      <div class="actions"><button type="submit">Save squad</button><button class="outline" id="sq-cancel" type="button">Cancel</button></div>
+    </form>
+  </section>
+</section>
+</main><!--footer--></body></html>
