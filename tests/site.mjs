@@ -22,8 +22,28 @@ async function setup(width, height, noGL = false) {
 try {
   const page = await setup(1366, 768)
   const $ = (s) => page.locator(s)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto(root)
   await $('#orb canvas').waitFor()
+  assert.equal(await $('#boot, #replay').count(), 0)
+  assert(
+    await $('#stadium').evaluate((img) =>
+      [img, img.closest('.field')].some((el) => el && getComputedStyle(el).filter.includes('grayscale(1)')),
+    ),
+    'The stadium must be monochrome',
+  )
+  for (const link of ['.hero a[href="#register"]', '.hero a[href="/team"]']) {
+    assert(
+      await $(link).evaluate((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect()
+        return el.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+      }),
+      link + ' should accept clicks immediately',
+    )
+  }
+  const heading = $('#how').getByRole('heading', { name: 'How to get in', exact: true })
+  assert(await heading.evaluate((el) => el.getBoundingClientRect().width <= 1))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await $('.reg-cta').click()
   await $('#reg-form button[type=submit]').click()
   assert.equal(await $('.err:not(:empty)').count(), 5)
@@ -96,7 +116,7 @@ try {
     await phone.setViewportSize({ width, height: 770 })
     for (const route of ['', 'team', 'bracket']) {
       await phone.goto(root + route)
-      await phone.waitForSelector(route === 'team' ? '#lookup' : route ? '#tree .match' : '.arrived')
+      await phone.waitForSelector(route === 'team' ? '#lookup' : route ? '#tree .match' : '#orb img')
       assert(
         await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         'overflow at ' + width + ' on /' + route,

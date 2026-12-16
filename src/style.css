@@ -242,6 +242,7 @@ nav .brand {
   pointer-events: none;
 }
 .field {
+  filter: grayscale(1);
   z-index: -1;
   overflow: hidden;
 }
@@ -255,13 +256,13 @@ nav .brand {
   transform-origin: 50% 0;
   object-fit: fill;
 }
-#boot {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transform-origin: 0 95%;
+#net {
+  opacity: .76;
+  filter: blur(1.1px);
 }
 .shadow {
+  top: 63.9%;
+  opacity: .81;
   position: absolute;
   left: 50%;
   height: 7%;
@@ -302,20 +303,10 @@ nav .brand {
   top: 64%;
   width: 100%;
   text-align: center;
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.52s,
-    transform 0.64s cubic-bezier(0.15, 0.75, 0.22, 1);
-  pointer-events: none;
+  opacity: var(--show, 1);
 }
 .hero.passed .hero-copy {
   pointer-events: none;
-}
-.arrived .hero-copy {
-  opacity: var(--show, 1);
-  transform: none;
-  pointer-events: auto;
 }
 .kicker {
   display: flex;
@@ -367,12 +358,6 @@ nav .brand {
   position: absolute;
   bottom: 2.5%;
   color: var(--ink);
-  opacity: 0;
-  pointer-events: none;
-}
-.arrived .icon {
-  opacity: 1;
-  pointer-events: auto;
 }
 .icon svg {
   stroke-width: 1.7;
@@ -382,10 +367,6 @@ nav .brand {
 .icon:hover {
   color: var(--red);
   background: transparent;
-}
-#replay {
-  left: 4%;
-  border: 1px solid #fff6;
 }
 .down {
   left: calc(50% - 21px);
@@ -464,7 +445,7 @@ label,
 .flow-title {
   display: flex;
   gap: 20px;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: end;
   margin-bottom: 46px;
 }
@@ -692,11 +673,6 @@ label,
     gap: 10px;
     margin-bottom: 15px;
   }
-  .flow-title h2 {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-  }
   .flow {
     display: block;
   }
@@ -838,8 +814,5 @@ label,
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
-  }
-  #replay {
-    display: none;
   }
 }

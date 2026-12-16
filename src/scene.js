@@ -7,29 +7,25 @@ const orb = $('#orb'),
   field = $('.field')
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const stage = pitch()
-const end = 2.91
 const clamp = (v) => Math.min(1, Math.max(0, v))
 const ease = (v) => clamp(v) ** 2 * (3 - 2 * clamp(v))
 const lerp = (a, b, u) => a + (b - a) * u
-const replay = $('#replay')
 const mobile = () => innerWidth < 801
 let w,
   h,
   d,
   targets,
   draw,
-  start,
   raf,
   prev = 0,
   lastAir = 0,
   light = 0,
   slow = 0
-let complete = motion.matches || !!location.hash || !!scrollY
 function measure() {
   w = hero.clientWidth
   h = hero.clientHeight
   d = Math.min(w * 0.81, h * 0.49, w <= 600 ? h * 0.72 - 174 : Infinity)
-  stage.resize(w, h)
+  stage.resize(w, h, d)
   targets = [
     { x: w / 2, y: 0.36 * h, d },
     ...Array.from(document.querySelectorAll('.dock'), (el) => {
@@ -48,14 +44,9 @@ function request() {
 }
 function render(now) {
   raf = null
-  if (!start) start = now
   const y = Math.max(0, scrollY)
-  if (y > 0 || motion.matches) complete = true
-  let t = complete ? end : Math.min(end, (now - start) * 0.001)
-  if (t >= end && !complete) complete = true
   const progress = ease(y / (h * 0.66))
   const time = now * 0.001
-  hero.classList.toggle('arrived', t >= 2.4)
   field.style.opacity = 1 - ease(y / (h * 0.61))
   hero.classList.toggle('passed', y >= h * 0.4)
   const copy = $('.hero-copy')
@@ -65,9 +56,9 @@ function render(now) {
     return
   }
   orb.hidden = false
-  let ball = stage.frame(t, d)
+  const ball = { ...targets[0], rx: 0, ry: 0, rz: 0 }
   if (y < h * 0.65 && now - lastAir > (slow > 12 ? 49 : 31)) {
-    stage.atmosphere(motion.matches ? 0 : time, t)
+    stage.atmosphere(motion.matches ? 0 : time)
     lastAir = now
   }
   const view = innerHeight
@@ -95,8 +86,8 @@ function render(now) {
     if (part === 1 && !mobile()) ball.y += arc * h * 0.04
     if (part > 0 && mobile()) ball.x += arc * w * 0.61
   }
-  if (t === end && !motion.matches) {
-    const breath = (1 - progress) * ease((now - start - 2800) / 400)
+  if (!motion.matches) {
+    const breath = 1 - progress
     ball.ry += breath * (Math.sin(time * 0.74) * 0.094 + light * 0.084)
     ball.rx += breath * Math.sin(time * 0.61) * 0.054
     ball.rz += breath * Math.sin(time * 0.56) * 0.043
@@ -108,30 +99,23 @@ function render(now) {
   // Bring the mark back into view before reshaping its letters.
   const engraving = part + ease((u - 0.53) / 0.42)
   draw(rx, ry, rz, engraving, light * 0.22)
-  if (complete && prev && now - prev > 47 && now - prev < 180 && ++slow === 13) stage.throttle()
+  if (prev && now - prev > 47 && now - prev < 180 && ++slow === 13) stage.throttle()
   prev = now
   if (y < h * 0.66 && !motion.matches) {
-    if (slow > 12 && complete) setTimeout(request, 32)
+    if (slow > 12) setTimeout(request, 32)
     else request()
   }
-}
-function play() {
-  start = 0
-  complete = false
-  hero.classList.remove('arrived')
-  request()
 }
 
 async function init() {
   measure()
   await Promise.all(
-    [document.fonts.load('400 100px Anton'), $('#stadium').decode?.(), $('#boot').decode?.()]
+    [document.fonts.load('400 100px Anton'), $('#stadium').decode?.()]
       .filter(Boolean)
       .map((p) => p.catch(() => {})),
   )
   draw = await createBall(orb, Math.max(490, d))
   measure()
-  replay.addEventListener('click', play)
   window.addEventListener('resize', measure)
   window.addEventListener('scroll', request, { passive: true })
   document.addEventListener('visibilitychange', request)
@@ -144,5 +128,4 @@ async function init() {
 }
 init().catch((err) => {
   console.error(err)
-  hero.classList.add('arrived')
 })

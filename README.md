@@ -19,6 +19,6 @@ Run `npm run build`. Deploy the contents of `dist` with the original same-origin
 
 ## Visual assets and checks
 
-The SVG stored as `public/ball.svg` is the original vector file supplied as ball.png. The shader in `src/leather.js` uses its engraving and draws the curved Anton lettering, relief and lighting. The stadium backdrop and boot are generated artwork. The net, flight, grass and wind are procedural. Fonts are bundled locally.
+The SVG stored as `public/ball.svg` is the original vector file supplied as ball.png. The shader in `src/leather.js` uses its engraving and draws the curved Anton lettering, relief and lighting. The stadium backdrop is generated artwork shown in monochrome. The net, grass and wind are procedural. Fonts are bundled locally.
 
-Run `npm test` with Chrome installed for a fresh build and a disposable local preview test. With Vite running on 127.0.0.1 port 5173, `node tests/frames.mjs` captures the kick and `node tests/capture.mjs bake` writes visual checks and WebP fallback renders to `.test-output`. Copy the regenerated WebP files to `public` when changing the ball. Browsers without WebGL use these pre-rendered views with simpler rotation. Reduced motion skips the opening flight.
+Run `npm test` with Chrome installed for a fresh build and a disposable local preview test. With Vite running on 127.0.0.1 port 5173, `node tests/capture.mjs bake` writes visual checks and WebP fallback renders to `.test-output`. Copy the regenerated WebP files to `public` when changing the ball. Browsers without WebGL use these pre-rendered views with simpler rotation. Reduced motion disables idle movement and uses discrete section changes.
