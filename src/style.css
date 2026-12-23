@@ -352,47 +352,62 @@ dt, legend, label, .round, .champion, .match-id, .squad-no {
   margin-block: -10px;
   vertical-align: top;
   text-decoration: none;
+  touch-action: manipulation;
 }
 .instagram {
-  position: relative;
   display: grid;
   place-items: center;
+  grid-template: 100% / 100%;
+  flex: none;
   width: 18px;
   height: 18px;
-  border: 2px solid;
-  border-radius: 5px;
-  transition: transform .3s var(--ease), color .2s ease;
+  transition: color .2s ease;
 }
-.instagram::before, .instagram::after {
+/* A single 100-unit camera keeps the strokes and lens concentric at small sizes. */
+.instagram > span {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  border: 9px solid;
+  border-radius: 28px;
+  transform: scale(.18);
+}
+.instagram > span::before, .instagram > span::after {
   content: '';
+  position: absolute;
   border-radius: 50%;
 }
-.instagram::before {
-  width: 5px;
-  height: 5px;
-  border: 2px solid;
+.instagram > span::before {
+  inset: 15px;
+  border: 9px solid;
 }
-.instagram::after {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  width: 2px;
-  height: 2px;
+.instagram > span::after {
+  top: 8px;
+  right: 8px;
+  width: 12px;
+  height: 12px;
   background: currentColor;
 }
-.maker a:is(:hover, :focus-visible) .instagram {
+.maker a:is(:hover, :focus-visible, :active) .instagram {
   color: var(--accent-text);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .maker a:is(:hover, :focus-visible) .instagram {
-    transform: rotate(-7deg) scale(1.08);
-  }
-  .maker a:is(:hover, :focus-visible) .instagram::before {
-    animation: refocus .38s var(--ease);
-  }
+/* Redraw the small strokes at each angle to avoid enlarging a cached 18px layer. */
+@property --instagram-hover {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
 }
-@keyframes refocus {
-  35% { transform: scale(.7); }
+@media (prefers-reduced-motion: no-preference) {
+  .instagram {
+    transform: rotate(calc(-6deg * var(--instagram-hover))) scale(calc(1 + .1 * var(--instagram-hover)));
+    transition: --instagram-hover .26s cubic-bezier(.3,.4,.25,1), color .2s ease, scale .12s ease-out;
+  }
+  @media (hover: hover) {
+    .maker a:hover .instagram { --instagram-hover: 1; }
+  }
+  .maker a:active .instagram {
+    scale: .94;
+  }
 }
 .meta {
   margin-top: clamp(42px, 5vw, 84px);
