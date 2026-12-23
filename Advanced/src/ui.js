@@ -1,6 +1,6 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 if (matchMedia('(pointer:fine)').matches) {
-  document.querySelectorAll('button,.btn,nav a').forEach((btn) => {
+  document.querySelectorAll('button:not(.rounds button),.btn,nav a').forEach((btn) => {
     let rect
     btn.addEventListener('pointerenter', () => (rect = btn.getBoundingClientRect()))
     btn.addEventListener('pointermove', (e) => {
@@ -9,8 +9,10 @@ if (matchMedia('(pointer:fine)').matches) {
       const dy = (e.clientY - rect.top - rect.height / 2) / rect.height
       btn.style.transform = 'translate3d(' + dx * 15 + 'px,' + dy * 10 + 'px,0)'
     })
-    btn.addEventListener('pointerleave', () => (btn.style.transform = ''))
-    btn.addEventListener('click', () => (btn.style.transform = ''))
+    const reset = () => (btn.style.transform = '')
+    btn.addEventListener('pointerleave', reset)
+    btn.addEventListener('click', reset)
+    reduce.addEventListener('change', reset)
   })
 }
 if (location.pathname.startsWith('/bracket'))

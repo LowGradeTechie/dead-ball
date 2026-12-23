@@ -1,180 +1,97 @@
-import { createBall } from './leather.js'
-import { pitch } from './pitch.js'
-
-const $ = (s) => document.querySelector(s)
-const orb = $('#orb'),
-  hero = $('.hero'),
-  field = $('.field')
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
-const stage = pitch()
-const clamp = (v) => Math.min(1, Math.max(0, v))
-const ease = (v) => clamp(v) ** 2 * (3 - 2 * clamp(v))
-const lerp = (a, b, u) => a + (b - a) * u
-const mobile = () => innerWidth < 801
-const zone = $('.ball-zone')
-const spin = { pointer: null, x: 0, y: 0, yaw: 0, pitch: 0 }
-function allowTurning() {
-  zone.addEventListener('pointerdown', (e) => {
-    if (motion.matches || !e.isPrimary || e.button !== 0) return
-    zone.setPointerCapture(e.pointerId)
-    spin.pointer = e.pointerId
-    spin.x = e.clientX
-    spin.y = e.clientY
-  })
-  zone.addEventListener('pointermove', (e) => {
-    if (e.pointerId !== spin.pointer) return
-    spin.yaw += ((e.clientX - spin.x) * 4) / d
-    spin.pitch = Math.max(-1.24, Math.min(1.24, spin.pitch + ((e.clientY - spin.y) * 2.8) / d))
-    spin.x = e.clientX
-    spin.y = e.clientY
-    request()
-  })
-  zone.addEventListener('lostpointercapture', () => {
-    spin.pointer = null
-    // Take the shortest way back to the front after a full turn.
-    spin.yaw = Math.atan2(Math.sin(spin.yaw), Math.cos(spin.yaw))
-    request()
-  })
-}
+const stage = document.querySelector('.stage')
+const lockup = document.querySelector('.lockup')
+const title = document.getElementById('title')
+const words = Array.from(title.children, word => Array.from(word.children))
 
-let w,
-  h,
-  d,
-  targets,
-  howEdge,
-  registerEdge,
-  draw,
-  raf,
-  prev = 0,
-  lastAir = 0,
-  light = 0,
-  slow = 0
-function measure() {
-  w = hero.clientWidth
-  h = hero.clientHeight
-  const rect = zone.getBoundingClientRect()
-  howEdge = $('#how').getBoundingClientRect().top + scrollY
-  registerEdge = $('#register').getBoundingClientRect().top + scrollY
-  d = rect.width
-  stage.resize(w, h)
-  targets = [
-    { x: rect.left + rect.width / 2, y: rect.top + scrollY + rect.height / 2, d },
-    ...Array.from(document.querySelectorAll('.dock'), (el) => {
-      const rect = el.getBoundingClientRect()
-      return {
-        x: rect.left + rect.width / 2,
-        y: rect.top + scrollY + rect.height / 2,
-        d: Math.min(rect.width, rect.height),
-      }
-    }),
-  ]
-  request()
-}
+// Each row has four equal changes of advance per width-axis unit.
+// Exchange width between the letters, preserving the edges of each row.
+let frame = 0
+let visible = false
+let focus = null
+let lastFrame = 0
+// Start with the leading letters wide, then release them as the rows meet.
+let expansion = motion.matches ? [0, 0, 0, 0] : [48, -8, -20, -20]
+
 function request() {
-  if (!raf && draw && !document.hidden) raf = requestAnimationFrame(render)
-}
-function render(now) {
-  raf = null
-  const y = Math.max(0, scrollY)
-  const progress = ease(y / (h * 0.66))
-  const time = now * 0.001
-  field.style.opacity = 1 - ease(y / (h * 0.61))
-  hero.classList.toggle('passed', y >= h * 0.4)
-  hero.style.setProperty('--show', 1 - ease(y / (h * 0.4)))
-  if (y > targets[3].y + targets[3].d * 0.55) {
-    orb.hidden = true
-    return
-  }
-  orb.hidden = false
-  const ball = { ...targets[0], rx: 0, ry: 0, rz: 0 }
-  if (y < h * 0.65 && now - lastAir > (slow > 12 ? 49 : 31)) {
-    stage.atmosphere(motion.matches ? 0 : time)
-    lastAir = now
-  }
-  const view = innerHeight
-  const howStart = Math.max(h + 0.01, targets[1].y - view * 0.21)
-  const howEnd = Math.min(howEdge - 2, Math.max(howStart + 100, targets[2].y - view * 0.48))
-  const registerStart = Math.max(howEdge + 2, targets[2].y - view * 0.22)
-  const registerEnd = Math.min(registerEdge - 2, targets[3].y - view * 0.53)
-  const how = ease((y - howStart) / Math.max(1, howEnd - howStart))
-  const register = ease((y - registerStart) / Math.max(1, registerEnd - registerStart))
-  let step = progress + how + register
-  if (motion.matches) step = Math.round(step)
-  const part = Math.min(2, Math.floor(step)),
-    u = step - part
-  if (y > 0) {
-    const a = targets[part],
-      b = targets[part + 1]
-    const blend = part === 0 && !mobile() ? 1 - (1 - u) ** 2 : u
-    const arc = Math.sin(Math.PI * u)
-    ball.x = lerp(a.x, b.x, blend)
-    ball.y = lerp(a.y, b.y, u)
-    ball.d = lerp(a.d, b.d, u) * (1 - arc * (part === 1 ? 0.63 : 0.21))
-    ball.rx = 2 * Math.PI * (1 - (1 - u) ** 2.4)
-    ball.ry = (part === 1 ? -1 : 1) * arc * 0.7
-    ball.rz = -0.3 * arc
-    // Cross between columns along the section edge, clear of the table and entry steps.
-    if (part === 1 && !mobile()) {
-      ball.x = lerp(a.x, b.x, ease((u - 0.26) / 0.48))
-      ball.y = u < 0.5 ? lerp(a.y, howEdge, 1 - (1 - 2 * u) ** 2) : lerp(howEdge, b.y, (2 * u - 1) ** 2)
-      ball.d *= 1 - 0.27 * arc
-    }
-    if (part > 0 && mobile()) {
-      // Narrow layouts take the ball around the outer edge of the text.
-      ball.x += w * 0.97 * Math.min(1, arc * 1.9)
-      ball.y = lerp(a.y, b.y, ease(u))
-    }
-  }
-  if (!motion.matches) {
-    const breath = 1 - progress
-    if (spin.pointer === null) {
-      const decay = Math.exp(-Math.min(now - prev, 90) / 180)
-      spin.yaw *= decay
-      spin.pitch *= decay
-    }
-    ball.ry += breath * spin.yaw
-    ball.rx += breath * spin.pitch
-    ball.ry += breath * (Math.sin(time * 0.74) * 0.094 + light * 0.084)
-    ball.rx += breath * Math.sin(time * 0.61) * 0.054
-    ball.rz += breath * Math.sin(time * 0.56) * 0.043
-    ball.y += breath * 4 * Math.sin(time * 1.5)
-  }
-  ball.rz += 0.235 * (1 - progress)
-  const { x, y: top, d: size, rx, ry, rz } = ball
-  orb.style.transform =
-    'translate3d(' + (x - size / 2) + 'px,' + (top - size / 2) + 'px,0) scale(' + size / 512 + ')'
-  // Bring the mark back into view before reshaping its letters.
-  const engraving = part + ease((u - 0.53) / 0.42)
-  draw(rx, ry, rz, engraving, light * 0.22)
-  if (!hero.classList.contains('ready')) hero.classList.add('ready')
-  if (prev && now - prev > 47 && now - prev < 180 && ++slow === 13) stage.throttle()
-  prev = now
-  if (y < h * 0.66 && !motion.matches) {
-    if (slow > 12) setTimeout(request, 32)
-    else request()
-  }
+  if (!frame && visible && !motion.matches) frame = requestAnimationFrame(render)
 }
 
-async function init() {
-  measure()
-  await document.fonts.load('400 100px Anton').catch(() => {})
-  draw = await createBall(orb, Math.max(490, d))
-  allowTurning()
-  measure()
-  window.addEventListener('resize', measure)
-  window.addEventListener('scroll', request, { passive: true })
-  document.addEventListener('visibilitychange', request)
-  hero.addEventListener('pointermove', (e) => {
-    light = (e.clientX / w - 0.5) * 2
+function render(time) {
+  frame = 0
+  if (!visible || motion.matches) return
+  const elapsed = lastFrame ? Math.min(42, time - lastFrame) : 16
+  lastFrame = time
+  const ease = 1 - Math.exp(-elapsed / 96)
+  const { top, height } = stage.getBoundingClientRect()
+  const progress = Math.min(1, Math.max(0, -top / height))
+  // Without a pointing device, scrolling passes the emphasis across the row.
+  const center = focus ?? (progress * 5)
+  const pressure = focus === null ? .75 * Math.sin(progress * Math.PI) : 1
+  const weight = expansion.map((_, i) => pressure * Math.exp(-((i - center) ** 2) * 1.85))
+  const average = weight.reduce((a, b) => a + b, 0) / weight.length
+  let settling = false
+  expansion = expansion.map((x, i) => {
+    const next = (weight[i] - average) * 72
+    if (Math.abs(next - x) < .08) return next
+    settling = true
+    return x + (next - x) * ease
   })
-  if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(measure)
-    observer.observe($('#main'))
-    observer.observe(zone)
+  title.style.opacity = 1 - progress ** 2
+  for (let row = 0; row < 2; row++) {
+    const sign = row === 0 ? 1 : -1
+    const line = title.children[row]
+    line.style.transform = 'translateX(' + sign * progress ** 2 * 14 + '%)'
+    words[row].forEach((letter, i) => {
+      const width = 100 + expansion[i]
+      letter.style.fontVariationSettings = '"wdth" ' + width.toFixed(2)
+    })
   }
-  motion.addEventListener?.('change', request)
+  if (settling) request()
+  else lastFrame = 0
+}
+
+function point(event) {
+  if (motion.matches || !event.isPrimary) return
+  const { left, width } = lockup.getBoundingClientRect()
+  focus = Math.min(3, Math.max(0, (event.clientX - left) * 4 / width - .5))
   request()
 }
-init().catch((err) => {
-  console.error(err)
+function release() {
+  focus = null
+  request()
+}
+lockup.addEventListener('pointermove', point)
+lockup.addEventListener('pointerdown', point)
+lockup.addEventListener('pointerleave', release)
+lockup.addEventListener('pointercancel', release)
+lockup.addEventListener('pointerup', (event) => {
+  if (event.pointerType !== 'mouse') release()
 })
+window.addEventListener('scroll', request, { passive: true })
+window.addEventListener('resize', request)
+motion.addEventListener('change', () => {
+  if (!motion.matches) return request()
+  cancelAnimationFrame(frame)
+  frame = 0
+  focus = null
+  lastFrame = 0
+  expansion.fill(0)
+  title.removeAttribute('style')
+  title.querySelectorAll('span').forEach(el => el.removeAttribute('style'))
+})
+
+const visibility = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    if (target === stage) {
+      visible = isIntersecting
+      request()
+    } else if (isIntersecting) {
+      visibility.unobserve(target)
+      target.classList.add('in-view')
+    }
+  }
+})
+visibility.observe(stage)
+document.querySelectorAll('.facts h2, .table > div, .flow h2, .flow ol, .intro h2, .credits')
+  .forEach((el) => visibility.observe(el))

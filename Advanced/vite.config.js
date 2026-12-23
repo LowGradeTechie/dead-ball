@@ -27,6 +27,16 @@ export default defineConfig({
           return html
             .replace('<!--head-->', part('head'))
             .replace('<!--header-->', part('header'))
+            .replace(
+              '<!--event-->',
+              home ? 'Football tournament <i>·</i> Hyderabad' : '20 Mar to 4 Apr 2027 <i>·</i> Madhapur',
+            )
+            .replace(
+              '<!--find-->',
+              home || bracket
+                ? '<a class="find" href="/team">Find my registration<span aria-hidden="true">↗</span></a>'
+                : '<a class="find" href="/">Back to tournament<span aria-hidden="true">↗</span></a>',
+            )
             .replace('<!--opening-->', () => part('opening'))
             .replace('<!--footer-->', part('footer'))
             .replace('<!--credits-->', home ? part('credits') : '')

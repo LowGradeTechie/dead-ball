@@ -58,9 +58,10 @@ if (import.meta.env.DEV || location.hostname === 'localhost' || location.hostnam
 
 const meter = document.querySelector('.meter')
 const left = document.querySelector('.slots em')
+for (let i = 0; i < 12; i++) meter.append(document.createElement('span'))
 function capacity() {
   const n = Number(left.textContent)
-  meter.style.setProperty('--left', (Math.min(12, Math.max(0, n)) / 12) * 100 + '%')
+  Array.from(meter.children).forEach((slot, i) => slot.classList.toggle('available', i < n))
 }
 new MutationObserver(capacity).observe(left, { childList: true })
 capacity()

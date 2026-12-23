@@ -1,6 +1,6 @@
 # DEADBALL
 
-The site uses Vite and Three.js. Node 22.17 and npm 11 were used for the build.
+The Advanced edition uses Vite, HTML, CSS and JavaScript. Run commands in this directory. Node 22.17 and npm 11 were used for the build.
 
 ## Running locally
 
@@ -13,14 +13,22 @@ Both `npm run dev` and `npm run preview` include a local in-memory tournament si
 Run `npm run build`. Deploy the contents of `dist` with the original same-origin backend. Serve `index.html` at `/`, `team.html` at `/team` and `bracket.html` at `/bracket`. Preserve query strings. Keep API routes separate from HTML rewrites. Vite's local simulator is excluded from the build.
 
 - The client uses the supplied POST contracts for `/api/register`, `/api/lookup`, `/api/squad` and `/api/payment`. The backend supplies payment details and review status. It must validate input, enforce capacity and control access to private team and payment data.
-- Render the home page's `body[data-reg]` and both `[data-slots-left]` values from the tournament service. The static page starts at open with nine places. The local-only `/api/availability` endpoint supplies these values during development.
+- Render the home page's `body[data-reg]` and all three `[data-slots-left]` values from the tournament service. The static page starts at open with nine places. The local-only `/api/availability` endpoint supplies these values during development.
 - The draw reads `GET /api/bracket` and defaults to the supplied placeholder. The published payload was not supplied. Check the adapter in `src/bracket.js` against a published fixture before releasing live results.
 - The original backend's documented same-origin policy applies. No backend credentials or live payment destinations are embedded.
 
-## Visual assets and checks
+## Typography and motion
 
-The SVG stored as `public/ball.svg` is the original vector file supplied as ball.png. The shader in `src/leather.js` uses its engraving and draws the curved Anton lettering, relief and lighting. The original stadium backdrop is shown in monochrome. The stadium and red brush stroke are generated artwork. The grain, grass and wind are procedural. Drag the ball horizontally to inspect the surface. Release to return the wordmark to the front. Fonts are bundled locally.
+The Advanced site is dark and uses live HTML lettering throughout. The home page, ticket and draw share locally bundled Instrument Sans and the original DEADBALL variable font. The wordmark has two rows of equal width. A pointer, touch or scroll widens some letters and narrows others by the same total amount. Reduced motion keeps the letters and section entrances still.
 
-Run `npm test` with Chrome installed for a fresh build and a disposable local preview test. With Vite running on 127.0.0.1 port 5173, `node tests/capture.mjs bake` writes visual checks and WebP fallback renders to `.test-output`. Copy the regenerated WebP files to `public` when changing the ball. Browsers without WebGL use these pre-rendered views with simpler rotation. Reduced motion disables idle movement and drag rotation and uses discrete section changes.
+The display lettering and numbers are built from outlines in `tools/lettering.py`. The web font ships in `public/deadball.woff2`. Python is only needed when editing the font. To rebuild it, run `python -m pip install fonttools==4.61.1 brotli==1.2.1` followed by `python tools/lettering.py` in this directory.
 
-Run `node tests/layout.mjs` against the development server on port 5173 to check the opening controls and the ball placement in each section at seven viewport sizes. The local preview must have slots available for the registration link to appear.
+On large displays, hovering over a match or focusing it with the keyboard traces its route to the final. Below 1200 pixels, swipe or select a round by name.
+
+Payment details use text and app links. Uploaded payment screenshots are compressed for submission and identified by filename and size without displaying the contents.
+
+## Checks
+
+Run `npm test` with Chrome installed for a fresh build and a disposable local preview test. This covers registration, team lookup, squad editing, proof upload, capacity states, the empty draw, round navigation, keyboard and pointer paths, letter widths, reduced motion and responsive layouts. The test also checks that the pages stay dark and request no images.
+
+With the development server on 127.0.0.1 port 5173, run `node tests/layout.mjs` to check visible text and clickable controls across phone, landscape, tablet and desktop viewports. Run `node tests/capture.mjs` to write screenshots under `.test-output`. Use a fresh local simulator with open registration and available places for both scripts.

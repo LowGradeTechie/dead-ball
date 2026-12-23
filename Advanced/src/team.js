@@ -147,6 +147,7 @@ import { DB } from './common.js'
     DB.showErrors(sqForm, {})
     const session = DB.load()
     const btn = sqForm.querySelector('button[type="submit"]')
+    $('switch').disabled = true
     DB.busy(btn, true, 'Saving…')
     const res = await DB.api('/api/squad', {
       json: {
@@ -156,6 +157,7 @@ import { DB } from './common.js'
       },
     })
     DB.busy(btn, false)
+    $('switch').disabled = false
     if (!res.ok) {
       $('sq-alert').textContent = res.data.error
       DB.showErrors(sqForm, res.data.fields || {})
@@ -167,45 +169,18 @@ import { DB } from './common.js'
     $('sq-line').textContent = `Saved. ${$('sq-line').textContent}`
   })
 
-  // pay.mode: 'vpa' (QR + deep link), 'number' (pay to a UPI-linked mobile, no QR), or null (not set up yet).
   function renderPay(team, pay) {
     const byNumber = pay.mode === 'number'
-    const qr = $('qr')
-    qr.hidden = byNumber
-    $('how-number').hidden = !byNumber
-    if (!byNumber) {
-      qr.textContent = ''
-      if (pay.ready && pay.qr) {
-        const img = new Image()
-        img.alt = ''
-        img.src = 'data:image/svg+xml,' + encodeURIComponent(pay.qr)
-        qr.append(img)
-      }
-      qr.classList.toggle('placeholder', !pay.ready)
-      if (!pay.ready) {
-        const note = document.createElement('span')
-        note.className = 'qr-note'
-        note.textContent = 'UPI details coming soon'
-        qr.appendChild(note)
-      }
-      qr.setAttribute('role', 'img')
-      qr.setAttribute(
-        'aria-label',
-        pay.ready ? `UPI QR code to pay ₹${pay.fee}` : 'UPI QR code, not available yet',
-      )
-    }
-
+    $('how-number').hidden = !(byNumber && pay.ready)
     $('p-amount').textContent = `₹${pay.fee.toLocaleString('en-IN')}`
     $('p-upi-label').textContent = byNumber ? 'UPI number' : 'UPI ID'
     $('p-upi').textContent = !pay.ready
-      ? 'organiser@upi'
+      ? 'UPI details coming soon'
       : byNumber
         ? pay.upi_number.replace(/^(\d{5})(\d{5})$/, '$1 $2')
         : pay.upi_id
-    $('p-upi').classList.toggle('blur', !pay.ready)
-    // Only show a payee name the organisers actually gave; the app shows the real one.
-    $('p-name-row').hidden = pay.ready && !pay.upi_name
-    $('p-name').textContent = pay.ready ? pay.upi_name || '' : 'Coming soon'
+    $('p-name-row').hidden = !pay.ready || !pay.upi_name
+    $('p-name').textContent = pay.upi_name || ''
     $('how-check').hidden = !(byNumber && pay.upi_name)
     $('how-name').textContent = pay.upi_name || ''
     $('p-note').textContent = `DEADBALL ${team.id}`
@@ -223,6 +198,11 @@ import { DB } from './common.js'
   })
   $('switch').addEventListener('click', () => {
     DB.forget()
+    closeSquad()
+    current = null
+    payForm.reset()
+    pick(null)
+    $('pay-alert').textContent = ''
     history.replaceState(null, '', '/team')
     params.delete('new')
     lookupForm.reset()
@@ -239,6 +219,11 @@ import { DB } from './common.js'
   const payForm = $('pay-form')
   const drop = $('drop')
   const fileInput = payForm.proof
+  const dropLabel = $('drop-label')
+  const dropHint = $('drop-hint')
+  const emptyLabel = dropLabel.textContent
+  const emptyHint = dropHint.textContent
+  let selection = 0
 
   async function compress(file) {
     let bitmap
@@ -263,28 +248,24 @@ import { DB } from './common.js'
   }
 
   async function pick(file) {
+    const request = ++selection
     proofBlob = null
+    dropLabel.textContent = emptyLabel
+    dropHint.textContent = emptyHint
     DB.showErrors(payForm, {})
     if (!file) return
-    $('drop-label').textContent = 'Preparing…'
+    dropLabel.textContent = 'Preparing…'
     try {
-      proofBlob = await compress(file)
+      const prepared = await compress(file)
+      if (request !== selection) return
+      proofBlob = prepared
+      dropLabel.textContent = 'Tap to change'
+      dropHint.textContent = `${file.name} · ${Math.ceil(prepared.size / 1024)} KB`
     } catch (err) {
-      $('drop-label').textContent = 'Tap to choose a screenshot'
+      if (request !== selection) return
+      dropLabel.textContent = emptyLabel
       DB.showErrors(payForm, { proof: err.message })
-      return
     }
-    let img = $('preview')
-    if (!img) {
-      img = document.createElement('img')
-      img.id = 'preview'
-      img.alt = 'Selected payment screenshot'
-      drop.insertBefore(img, $('drop-label'))
-    }
-    if (img.src) URL.revokeObjectURL(img.src)
-    img.src = URL.createObjectURL(proofBlob)
-    $('drop-label').textContent = 'Tap to change'
-    $('drop-hint').textContent = `${file.name} · ${Math.round(proofBlob.size / 1024)} KB`
   }
 
   fileInput.addEventListener('change', () => pick(fileInput.files[0]))
@@ -319,9 +300,11 @@ import { DB } from './common.js'
     fd.set('proof', proofBlob, 'proof.jpg')
 
     const btn = payForm.querySelector('button[type="submit"]')
+    $('switch').disabled = true
     DB.busy(btn, true, 'Uploading…')
     const res = await DB.api('/api/payment', { form: fd })
     DB.busy(btn, false)
+    $('switch').disabled = false
     if (!res.ok) {
       $('pay-alert').textContent = res.data.error
       DB.showErrors(payForm, res.data.fields || {})

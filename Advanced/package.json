@@ -9,9 +9,7 @@
     "test": "npm run build && node tests/site.mjs"
   },
   "dependencies": {
-    "@fontsource/anton": "^5.3.1",
-    "@fontsource/barlow": "^5.3.1",
-    "three": "^0.160.1"
+    "@fontsource-variable/instrument-sans": "^5.3.1"
   },
   "devDependencies": {
     "playwright-core": "^1.66.0",
