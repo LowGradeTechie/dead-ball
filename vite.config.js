@@ -34,8 +34,8 @@ export default defineConfig({
             .replace(
               '<!--find-->',
               home || bracket
-                ? '<a class="find" href="/team">Find my registration<span aria-hidden="true">↗</span></a>'
-                : '<a class="find" href="/">Back to tournament<span aria-hidden="true">↗</span></a>',
+                ? '<a class="find" href="/team">Find my registration<span class="arrow" aria-hidden="true"></span></a>'
+                : '<a class="find" href="/">Back to tournament<span class="arrow" aria-hidden="true"></span></a>',
             )
             .replace('<!--opening-->', () => part('opening'))
             .replace('<!--footer-->', part('footer'))

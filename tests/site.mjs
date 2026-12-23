@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
+import sharp from 'sharp'
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 4178 } })
 const root = server.resolvedUrls.local[0]
@@ -8,8 +9,26 @@ const browser = await chromium.launch({ channel: 'chrome' })
 const problems = []
 const normalize = (s) => s.replace(/[.\s]/g, '').toLowerCase()
 
+// A partial repaint used to leave a thin red copy of the previous glyph widths.
+// At the baseline every painted pixel should join the letter immediately above.
+async function checkBaseline(page) {
+  const box = await page.locator('.word').last().boundingBox()
+  const width = Math.ceil(box.width)
+  const pixels = await sharp(await page.screenshot())
+    .extract({ left: Math.floor(box.x), top: Math.floor(box.y + box.height) - 3, width, height: 5 })
+    .extractChannel('red').raw().toBuffer()
+  for (let y = 1; y < 5; y++) {
+    for (let x = 4; x < width - 4; x++) {
+      if (pixels[y * width + x] < 24) continue
+      const above = (y - 1) * width + x
+      assert(pixels.subarray(above - 4, above + 5).some(r => r > 14), 'Stray red line below BALL')
+    }
+  }
+}
+
 async function assertDarkTextOnly(page) {
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'dark')
+  assert.doesNotMatch(await page.locator('body').textContent(), /[↗↓]/, 'Avoid platform emoji arrows')
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(
     'body, header, footer, .stage, .matchline, .page, section, form, .panel, input, .ticket, .match',
   )].filter(el => {
@@ -75,6 +94,7 @@ try {
     const sum = values => values.reduce((total, n) => total + n, 0)
     assert(Math.abs(sum(row) - sum(rest[i])) < 2, 'Letter motion changed the row width')
   }
+  await checkBaseline(page)
   await $('.reg-cta').hover({ position: { x: 16, y: 16 } })
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.reg-cta')).transform !== 'none')
   await page.mouse.move(0, 0)

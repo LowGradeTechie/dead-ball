@@ -57,13 +57,18 @@ nav a:hover::after, .down:hover::after, nav a[aria-current]::after {
   transform: scaleX(1);
 }
 nav a[aria-current] { color: var(--accent-text); }
-.find span, .btn span[aria-hidden], .down span {
-  display: inline-block;
-  font: 400 1.32em/1 Arial, sans-serif;
-  transition: transform .32s var(--ease);
+/* Draw the arrow in the link's color so mobile emoji fonts cannot replace it. */
+.arrow {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  clip-path: polygon(40% 14%, 86% 14%, 86% 60%, 77% 60%, 77% 29%,
+                     20% 86%, 14% 80%, 71% 23%, 40% 23%);
+  transition: translate .32s var(--ease);
 }
-.find:hover span, .btn:hover span[aria-hidden] { transform: translate(2px,-2px); }
-.down:hover span { transform: translateY(3px); }
+.find:hover .arrow, .btn:hover .arrow { translate: 2px -2px; }
+.down:hover .arrow { translate: 0 3px; }
 
 /* The two cap heights and the slant define the outside edges. */
 .stage {
@@ -162,7 +167,7 @@ nav a[aria-current] { color: var(--accent-text); }
   letter-spacing: -.02em;
   color: var(--ink);
 }
-.down span { color: var(--red); }
+.down .arrow { color: var(--red); transform: rotate(135deg) scale(1.1); }
 @keyframes meet {
   from { transform: translate3d(var(--distance),0,0); opacity: 0; }
 }

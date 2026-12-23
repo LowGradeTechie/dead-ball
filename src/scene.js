@@ -95,3 +95,12 @@ const visibility = new IntersectionObserver((entries) => {
 visibility.observe(stage)
 document.querySelectorAll('.facts h2, .table > div, .flow h2, .flow ol, .intro h2, .credits')
   .forEach((el) => visibility.observe(el))
+
+// On phones each step has its own line. Wait for it to scroll into view.
+const steps = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) entry.target.classList.remove('pulse')
+    else if (entry.intersectionRatio >= .2) entry.target.classList.add('pulse')
+  }
+}, { threshold: [0, .2] })
+document.querySelectorAll('.flow li').forEach((step) => steps.observe(step))

@@ -158,9 +158,12 @@ def master(file, value):
     metrics = {k: (w+GAP+change, 0) for k, w in ADVANCE.items()}
     metrics.update({k: (w+58, 0) for k, w in FIGURES.items()})
     font.setupHorizontalMetrics({".notdef": (500, 0), "space": (250, 0), **metrics})
-    font.setupHorizontalHeader(ascent=1000, descent=0)
-    font.setupOS2(version=4, sTypoAscender=1000, sTypoDescender=0, usWinAscent=1000,
-                  usWinDescent=0, sCapHeight=1000, fsSelection=192)
+    # Leave room for antialiased edges when a width change repaints the glyph.
+    # Equal margins keep the baseline in place in the site's 1em line boxes.
+    margin = 20
+    font.setupHorizontalHeader(ascent=1000+margin, descent=-margin)
+    font.setupOS2(version=4, sTypoAscender=1000+margin, sTypoDescender=-margin,
+                  usWinAscent=1000+margin, usWinDescent=167, sCapHeight=1000, fsSelection=192)
     font.setupNameTable({"familyName": "Deadball", "styleName": "Regular",
                          "psName": "Deadball-Regular", "fullName": "Deadball"})
     font.setupPost(keepGlyphNames=False)
