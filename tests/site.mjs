@@ -217,6 +217,18 @@ try {
       await phone.waitForSelector(route === 'team' ? '#lookup' : route ? '#tree .match' : '.slogan')
       await phone.evaluate(() => document.fonts.ready)
       await assertDarkTextOnly(phone)
+      if (route === '') {
+        const maker = phone.locator('footer .maker')
+        assert.match(await maker.innerText(), /made by\s+Snithik Reddy/i)
+        const profile = maker.locator('a').and(maker.getByRole('link', { name: /instagram/i }))
+        assert.equal(await profile.getAttribute('href'), 'https://www.instagram.com/low_grade_techie/')
+        await profile.click({ trial: true })
+        const box = await profile.boundingBox()
+        const founders = await phone.locator('footer').getByText('Founders', { exact: true }).boundingBox()
+        assert(box.y >= founders.y + founders.height, 'Maker credit belongs below Founders')
+        assert(box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= phone.viewportSize().height,
+          'Instagram link outside viewport at ' + width)
+      }
       assert(
         await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         'overflow at ' + width + ' on /' + route,

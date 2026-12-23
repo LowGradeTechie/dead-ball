@@ -309,7 +309,7 @@ dt, legend, label, .round, .champion, .match-id, .squad-no {
   background: #030303;
   color: var(--ink);
 }
-.credits, .people, .meta {
+.credits, .meta {
   display: flex;
   justify-content: space-between;
   gap: 28px;
@@ -327,7 +327,10 @@ dt, legend, label, .round, .champion, .match-id, .squad-no {
   margin-bottom: 24px;
 }
 .people {
-  gap: 6vw;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 22px 6vw;
   padding-right: 5vw;
 }
 .people ul {
@@ -339,6 +342,57 @@ dt, legend, label, .round, .champion, .match-id, .squad-no {
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: .035em;
+}
+.maker { grid-column: 1 / -1; }
+.maker a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 0;
+  margin-block: -10px;
+  vertical-align: top;
+  text-decoration: none;
+}
+.instagram {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid;
+  border-radius: 5px;
+  transition: transform .3s var(--ease), color .2s ease;
+}
+.instagram::before, .instagram::after {
+  content: '';
+  border-radius: 50%;
+}
+.instagram::before {
+  width: 5px;
+  height: 5px;
+  border: 2px solid;
+}
+.instagram::after {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 2px;
+  height: 2px;
+  background: currentColor;
+}
+.maker a:is(:hover, :focus-visible) .instagram {
+  color: var(--accent-text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .maker a:is(:hover, :focus-visible) .instagram {
+    transform: rotate(-7deg) scale(1.08);
+  }
+  .maker a:is(:hover, :focus-visible) .instagram::before {
+    animation: refocus .38s var(--ease);
+  }
+}
+@keyframes refocus {
+  35% { transform: scale(.7); }
 }
 .meta {
   margin-top: clamp(42px, 5vw, 84px);
@@ -407,7 +461,7 @@ ol.in-view li:nth-child(3) { animation-delay: 140ms; }
   .table small { font-size: 13px; }
   #reg-form { grid-template-columns: minmax(0, 1fr); }
   .people div:first-child ul { columns: 1; }
-  .people { gap: 15vw; }
+  .people { column-gap: 15vw; }
   .meta { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
