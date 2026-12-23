@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--head-->
+<title>DEADBALL · 9v9 Football Tournament, Hyderabad</title>
+<meta name="description" content="DEADBALL 9v9 football tournament in Madhapur, Hyderabad. 20 March to 4 April 2027. 12 teams, ₹15,000 prize pool. Register your team.">
+<meta property="og:title" content="DEADBALL · 9v9 Football Tournament, Hyderabad">
+<meta property="og:description" content="12 teams. ₹15,000 prize pool. Madhapur, 20 Mar to 4 Apr 2027.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://deadball.live/"><meta property="og:site_name" content="DEADBALL">
+<link rel="canonical" href="https://deadball.live/">
+<link rel="preload" as="image" href="/stadium.webp">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SportsEvent","name":"DEADBALL 9v9 Football Tournament","description":"12-team 9v9 football knockout in Madhapur, Hyderabad. ₹15,000 prize pool.","sport":"Football","startDate":"2027-03-20","endDate":"2027-04-04","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":{"@type":"Place","name":"Madhapur, Hyderabad","address":{"@type":"PostalAddress","addressLocality":"Hyderabad","addressRegion":"Telangana","addressCountry":"IN"}},"offers":{"@type":"Offer","name":"Team entry","price":4000,"priceCurrency":"INR","availability":"https://schema.org/InStock","url":"https://deadball.live/#register"},"organizer":{"@type":"Organization","name":"DEADBALL","url":"https://deadball.live/"}}
+</script>
+<script type="module" src="/src/home.js"></script>
+<script type="module" src="/src/scene.js"></script>
+</head>
+<body class="home" data-reg="open">
+<!--header-->
+<main id="main">
+  <div id="orb" aria-hidden="true"></div>
+  <section class="hero" aria-labelledby="title">
+    <div class="field" aria-hidden="true">
+      <img id="stadium" alt="" src="/stadium.webp" fetchpriority="high">
+      <canvas id="net"></canvas><canvas id="wind"></canvas>
+      <div class="shadow"></div>
+    </div>
+    <h1 id="title" class="sr-only"><span>Dead</span><span>Ball</span></h1>
+    <div class="hero-copy">
+      <p class="kicker">Football tournament · Hyderabad</p>
+      <div class="slogan">One kick. <em>All glory.</em></div>
+      <div class="hero-cta">
+        <a class="btn reg-cta" href="#register">Register your team<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+        <a class="btn outline" href="/team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Find my registration</a>
+      </div>
+    </div>
+    <a class="btn icon down" href="#details" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M12 1v21m-9-9 9 9 9-9"/></svg></a>
+  </section>
+  <section class="facts" id="details" aria-label="Details">
+    <dl class="table">
+      <div><dt>Format</dt><dd>9 v 9</dd><dd>Teams register, captains sign up.</dd></div>
+      <div class="highlight"><dt>Prize pool</dt><dd>₹15,000</dd><dd>Split announced with fixtures.</dd></div>
+      <div><dt>Entry</dt><dd>₹4,000 <small>per team</small></dd><dd>Paid by UPI after you register.</dd></div>
+      <div><dt>Dates</dt><dd>20 Mar <small>to</small> 4 Apr</dd><dd>2027. Fixtures shared with captains.</dd></div>
+      <div><dt>Venue</dt><dd>Madhapur</dd><dd>Hyderabad, Meridian School Rd side. Exact turf confirmed to captains.</dd></div>
+      <div><dt>Slots</dt><dd><b data-slots-left>9</b> <small>of 12 left</small></dd><dd>First come, first served.</dd></div>
+    </dl>
+    <div class="dock" id="details-ball"></div>
+  </section>
+  <section id="how" class="wrap">
+    <div class="flow-title"><h2 class="sr-only">How to get in</h2><span>Takes about five minutes</span></div>
+    <div class="flow">
+      <div class="dock" id="how-ball"></div>
+      <ol>
+        <li><b>01</b><h3>Register the team</h3><p>Team name, captain and vice-captain with their phone numbers, and the squad. You get a registration ID right away.</p></li>
+        <li><b>02</b><h3>Pay ₹4,000 by UPI</h3><p>GPay, PhonePe, Paytm or any UPI app. Scan the QR on your registration page.</p></li>
+        <li><b>03</b><h3>Send the proof</h3><p>Enter the 12-digit UTR and upload the screenshot. The organisers check it and confirm your slot.</p></li>
+      </ol>
+    </div>
+  </section>
+  <section id="register">
+    <div class="wrap register-grid">
+      <div class="intro">
+        <h2 class="sr-only">Register your team</h2>
+        <div class="dock" id="register-ball"></div>
+        <div class="slots"><em data-slots-left>9</em> slots left</div>
+        <p>Only the captain fills this in. Keep the registration ID you get next: you need it with your phone number to pay and to check your status.</p>
+        <p class="contact">Questions? Call <!--contact--></p>
+      </div>
+      <div class="form-wrap">
+        <form id="reg-form" class="panel" novalidate>
+          <label>Team name<input name="team_name" maxlength="40" required placeholder="e.g. Madhapur Mavericks"><span class="err" data-err="team_name"></span></label>
+          <label>Captain name<input name="captain" maxlength="60" required autocomplete="name"><span class="err" data-err="captain"></span></label>
+          <label>Captain phone<span class="phone">+91<input name="phone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="20" required placeholder="10-digit mobile"></span><span class="err" data-err="phone"></span></label>
+          <label>Vice-captain name<input name="vice_captain" maxlength="60" required><span class="err" data-err="vice_captain"></span></label>
+          <label>Vice-captain phone<span class="phone">+91<input name="vice_phone" type="tel" inputmode="numeric" maxlength="20" required placeholder="10-digit mobile"></span><span class="err" data-err="vice_phone"></span></label>
+          <fieldset id="reg-squad" class="squad"><!--squad--></fieldset>
+          <p id="reg-alert" role="alert"></p>
+          <button type="submit">Register team</button>
+          <p class="hint">A registration holds a slot. Organisers can drop unpaid or fake entries.</p>
+        </form>
+      </div>
+      <div class="closed-card full panel"><h3>All 12 slots taken</h3><p>Registrations are full. Already registered? Check your payment status below.</p><a class="btn" href="/team">Find my registration</a></div>
+      <div class="closed-card closed panel"><h3>Registrations closed</h3><p>Already registered? Check your payment status below.</p><a class="btn" href="/team">Find my registration</a></div>
+    </div>
+  </section>
+</main>
+<!--footer-->
+</body></html>
